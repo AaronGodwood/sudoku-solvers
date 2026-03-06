@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# JetBrains IDEs
+.idea/
+
+# Data files (large numpy datasets)
+Year1SudokuSolver/data/
+
+# OS
+.DS_Store
+Thumbs.db
