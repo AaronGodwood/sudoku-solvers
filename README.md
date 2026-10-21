@@ -12,10 +12,28 @@ A collection of sudoku solvers written across several years, reflecting a growin
 
 The first attempt at solving sudoku programmatically, written in C# during Year 12 of sixth form. Rather than brute-forcing a solution, this solver mimicked the techniques a human player would actually use:
 
-- **Naked singles** — if a cell has only one possible value, place it
-- **Hidden singles** — if a number can only go in one cell within a row, column, or box, place it
-- **Pointing pairs** — if candidates for a number within a box are confined to a single row or column, eliminate that number from the rest of that row or column
-- And other standard human techniques
+#### Singles
+
+- **Naked single** — if a cell has only one candidate remaining, place it
+- **Hidden single** — if a number can only go in one cell within a row, column, or box, place it
+
+#### Intersections
+
+- **Pointing pairs / pointing triples** — if all candidates for a number within a box fall on the same row or column, eliminate that number from the rest of that row or column
+- **Box/line reduction** — if all candidates for a number in a row or column fall within the same box, eliminate that number from the rest of the box
+
+#### Naked subsets
+
+- **Naked pairs** — if two cells in a unit share exactly the same two candidates, those candidates can be eliminated from all other cells in that unit
+- **Naked triples** — the same logic extended to three cells and three candidates
+
+#### Hidden subsets
+
+- **Hidden pairs** — if two candidates appear in only the same two cells within a unit, all other candidates can be removed from those two cells
+
+#### Fish patterns
+
+- **X-Wing** — if a candidate is confined to the same two rows across exactly two columns (or vice versa), it can be eliminated from the rest of those columns (or rows)
 
 The limitation of this approach is inherent to human logic itself — strategies like these work well on easy to hard puzzles, but get stuck on puzzles specifically designed to require trial and error (e.g. "diabolical" or "extreme" difficulty). The solver would reach a dead end on those and have no way forward.
 
@@ -69,6 +87,27 @@ python Test.py
 
 ---
 
+### 4. Bitmask Solver — 2026
+
+**Language:** Python
+**Location:** [`BitmaskSudokuSolver/`](BitmaskSudokuSolver/)
+
+This is a revisit of the university solver, built on the same backtracking + MRV idea, with two changes:
+
+- **Bitmask constraint sets.** Since only 1–9 can ever appear, each of the 27 row/column/box sets is a single 9-bit integer (bit `n-1` set means `n` is placed). Membership is an AND, adding/removing is an OR/XOR, the valid numbers for a cell are `~(col | row | box) & 0x1FF`, and the option count is `bit_count()`.
+- **True dynamic MRV.** The university solver ranked cells once at the start and followed that order even as placements changed the board. This version rescans the empty cells at every step and picks whichever has the fewest options *now*, which replaces the priority queue entirely and also detects dead ends (a cell with zero options) immediately.
+
+On the hard dataset this cuts total solve time from ~1.2s to ~0.14s (around 9×), mostly from the far smaller search tree.
+
+#### How to run
+```bash
+cd BitmaskSudokuSolver
+pip install numpy
+python Test.py
+```
+
+---
+
 ## Progression Summary
 
 | Year | Project | Language | Approach |
@@ -76,6 +115,7 @@ python Test.py
 | 2022 | Human-Logic Solver *(missing)* | C# | Naked singles, hidden singles, pointing pairs, etc. |
 | 2023 | Sixth Form App | C# / WinForms | Recursive backtracking + basic GUI |
 | 2024/25 | University Solver | Python | Backtracking + MRV heuristic + constraint sets |
+| 2026 | Bitmask Solver | Python | Backtracking + dynamic MRV + bitmask constraints |
 
 ---
 

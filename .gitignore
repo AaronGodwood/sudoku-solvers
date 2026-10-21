@@ -19,6 +19,7 @@ obj/
 
 # Data files (large numpy datasets)
 Year1SudokuSolver/data/
+BitmaskSudokuSolver/data/
 
 # OS
 .DS_Store
